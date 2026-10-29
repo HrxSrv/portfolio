@@ -1,5 +1,5 @@
 import { site } from "@/content/site";
-import { Github, Linkedin, Mail } from "./icons";
+import { Github, Linkedin, Mail, X, Zenn } from "./icons";
 
 export function Footer() {
   return (
@@ -16,6 +16,16 @@ export function Footer() {
           <a href={site.linkedin} aria-label="LinkedIn" className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2 hover:text-fg">
             <Linkedin size={16} />
           </a>
+          {site.twitter && (
+            <a href={site.twitter} aria-label="X" className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2 hover:text-fg">
+              <X size={15} />
+            </a>
+          )}
+          {site.zenn && (
+            <a href={site.zenn} aria-label="Zenn" className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2 hover:text-fg">
+              <Zenn size={15} />
+            </a>
+          )}
         </div>
       </div>
     </footer>

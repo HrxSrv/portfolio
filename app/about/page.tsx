@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { bio, education, site, skills } from "@/content/site";
 import { Button, Chip, Container, Eyebrow, SectionHeading } from "@/components/ui";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "Harshit Srivastava is a software engineer in Tokyo working on Go backends, Next.js frontends and in-browser ML.",
+};
 
 export default function About() {
   return (
@@ -20,18 +25,25 @@ export default function About() {
               </p>
             ))}
           </div>
-          <aside className="flex flex-[1_1_280px] flex-col gap-0 rounded-2xl border border-line bg-surface p-6">
-            {[
-              ["Role", site.role],
-              ["Company", "Rimo LLC"],
-              ["Based in", site.location],
-              ["Timezone", site.timezone],
-            ].map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 border-b border-line py-3 last:border-0">
-                <span className="font-mono text-xs text-fg-3">{k}</span>
-                <span className="text-right text-sm font-medium">{v}</span>
+          <aside className="flex flex-[1_1_280px] flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
+            {site.portrait && (
+              <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-line">
+                <Image src={site.portrait} alt={site.name} fill sizes="280px" className="object-cover" />
               </div>
-            ))}
+            )}
+            <div className="flex flex-col">
+              {[
+                ["Role", site.role],
+                ["Company", "Rimo LLC"],
+                ["Based in", site.location],
+                ["Timezone", site.timezone],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 border-b border-line py-3 last:border-0">
+                  <span className="font-mono text-xs text-fg-3">{k}</span>
+                  <span className="text-right text-sm font-medium">{v}</span>
+                </div>
+              ))}
+            </div>
           </aside>
         </section>
       </Container>
@@ -87,6 +99,16 @@ export default function About() {
             <Button href={site.linkedin} variant="secondary">
               LinkedIn
             </Button>
+            {site.twitter && (
+              <Button href={site.twitter} variant="secondary">
+                X
+              </Button>
+            )}
+            {site.zenn && (
+              <Button href={site.zenn} variant="secondary">
+                Zenn
+              </Button>
+            )}
           </div>
         </section>
       </Container>

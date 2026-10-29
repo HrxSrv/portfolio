@@ -16,14 +16,20 @@ const links = [
 ];
 
 export function Nav() {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  // Tying the menu to the pathname closes it automatically on navigation without setState in an effect.
+  const open = openPath === pathname;
+  const close = () => setOpenPath(null);
+  const openMenu = () => setOpenPath(pathname);
 
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    if (open) window.addEventListener("keydown", onKey);
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenPath(null);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
@@ -67,7 +73,7 @@ export function Nav() {
           <ThemeToggle />
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={openMenu}
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -82,7 +88,7 @@ export function Nav() {
         createPortal(
         <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-bg md:hidden">
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
-            <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 text-[15px] font-semibold">
+            <Link href="/" onClick={close} className="inline-flex min-h-11 items-center gap-2.5 text-[15px] font-semibold">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-invert font-mono text-xs text-invert-fg">
                 {site.initials}
               </span>
@@ -90,7 +96,7 @@ export function Nav() {
             </Link>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={close}
               aria-label="Close menu"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line"
             >
@@ -102,7 +108,7 @@ export function Nav() {
               <Link
                 key={l.href}
                 href={l.href}
-                onClick={() => setOpen(false)}
+                onClick={close}
                 className="flex min-h-16 items-center justify-between border-b border-line text-3xl font-semibold tracking-[-0.03em]"
               >
                 {l.label}

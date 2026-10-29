@@ -6,14 +6,22 @@ export const site = {
   role: "Software Development Engineer",
   headline: "Software engineer building",
   headlineMuted: "backend systems and real-time AI products.",
+  tagline: "Go backends, Next.js frontends and in-browser ML.",
   intro:
     "I'm an SDE at Rimo in Tokyo, working across Go backends, Next.js frontends and in-browser ML. Before that I built voice-AI and video-analysis infrastructure at Connexlab.",
   location: "Tokyo, Japan",
   timezone: "JST (UTC+9)",
+  timeZone: "Asia/Tokyo", // IANA zone, used by the live local-time chip
+  timeZoneLabel: "JST",
   status: "SDE at Rimo · Tokyo",
   email: "harshitsrv2004@gmail.com",
   github: "https://github.com/hrxsrv",
   linkedin: "https://www.linkedin.com/in/harshitsrv/",
+  // Set these to show the extra social links in the footer and About page.
+  twitter: "",
+  zenn: "",
+  // Optional headshot in /public, shown in the About sidebar (e.g. "/portrait.jpg").
+  portrait: "",
   url: "https://harshit.vithos.in", // your deployed domain, used for metadata
 };
 
@@ -108,7 +116,7 @@ export const projects: Project[] = [
     links: [
       { label: "Visit vithos.in", href: "https://www.vithos.in/" },
       { label: "How it's hosted", href: "/projects/nas-deploy" },
-      { label: "GitHub", href: "https://github.com/hrxsrv" },
+      { label: "GitHub", href: "https://github.com/vithosapp" },
     ],
     cover: {
       kind: "logo",
@@ -198,7 +206,15 @@ export const experience: Job[] = [
     logo: "/logos/rimo.png",
     location: "Tokyo, Japan",
     roles: [
-      { title: "Software Development Engineer (L3)", dates: "Oct 2026 — Present", points: [] },
+      {
+        title: "Software Development Engineer (L3)",
+        dates: "Oct 2026 — Present",
+        points: [
+          "Own backend services in Go and shared UI components in Next.js for Rimo's real-time meeting product.",
+          "Extend the in-browser retrieval pipeline (BERT via ONNX Runtime Web) and the Redis-backed notification and queue infrastructure.",
+          "Work with product and infrastructure teams on latency, reliability and search relevance across the platform.",
+        ],
+      },
       {
         title: "Software Engineer Intern",
         dates: "Aug 2025 — Sep 2026",
@@ -282,7 +298,84 @@ export const skills = [
   { group: "Infra", items: ["AWS", "Docker", "CI/CD", "Microservices", "Git"] },
 ];
 
-export type Post = { title: string; date: string; href: string; summary?: string };
+export type PostBlock =
+  | { type: "p"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "code"; code: string; lang?: string }
+  | { type: "quote"; text: string };
 
-// Add posts here (external links work, e.g. Medium, dev.to or Zenn).
-export const posts: Post[] = [];
+export type Post = {
+  slug: string;
+  title: string;
+  date: string; // ISO 8601; used for ordering and the RSS feed
+  summary: string;
+  tags?: string[];
+  href?: string; // set for posts hosted elsewhere (Medium, dev.to, Zenn); local posts render at /blog/<slug>
+  body?: PostBlock[];
+};
+
+// Posts with a body render as local pages; posts with only an href link out.
+export const posts: Post[] = [
+  {
+    slug: "backend-on-a-spare-android-phone",
+    title: "Running a backend on a spare Android phone",
+    date: "2026-10-12",
+    summary:
+      "A 2018 phone, Termux, Cloudflare Tunnel and a push-to-deploy webhook: how Vithos gets an always-on API without a monthly VPS bill.",
+    tags: ["Infrastructure", "Node.js", "Android"],
+    body: [
+      {
+        type: "p",
+        text: "Vithos needed a backend that stays up. A VPS is the obvious answer, but for a side project it is also a monthly bill for something that mostly idles. A spare 2018 Android phone was sitting in a drawer: it draws a few watts, has a battery that works as a built-in UPS, and can run a Node.js process under Termux. The catch is that it sits behind a home router, probably on CGNAT, and Android would very much like to stop background apps.",
+      },
+      { type: "h2", text: "A public HTTPS URL without opening ports" },
+      {
+        type: "p",
+        text: "The phone cannot accept inbound connections. Cloudflare Tunnel solves that by holding an outbound connection from the phone to Cloudflare's edge; the edge forwards requests for a public hostname to localhost on the phone. No port forwarding, no public IP, and it works behind CGNAT. The tunnel runs in a tmux session next to the API.",
+      },
+      { type: "code", lang: "sh", code: "cloudflared tunnel run vithos-api" },
+      { type: "h2", text: "Push to deploy" },
+      {
+        type: "p",
+        text: "Deploys are a GitHub Actions job. On a push to main, the workflow POSTs to a small webhook on the phone through the same tunnel. The webhook checks a shared secret with a constant-time comparison, runs the deploy script, and returns the script's exit status and output.",
+      },
+      {
+        type: "code",
+        lang: "sh",
+        code: `set -euo pipefail
+git pull --ff-only
+pnpm install --frozen-lockfile
+pnpm build
+tmux send-keys -t vithos-api C-c
+tmux send-keys -t vithos-api "pnpm start" Enter`,
+      },
+      {
+        type: "p",
+        text: "Because set -e stops on the first failure and the script builds before it restarts, a broken install or build leaves the running version untouched. The webhook returns a non-2xx when the script fails, so the CI job fails too, which is the part most toy deploy scripts get wrong.",
+      },
+      { type: "h2", text: "The Go binary that Android killed" },
+      {
+        type: "p",
+        text: "The first webhook was adnanh/webhook, a single Go binary that maps HTTP requests to commands. It crashed on the phone with SIGSYS. The Go runtime spawns processes through clone and fork paths that Android's syscall restrictions block, so the binary died as soon as it tried to run the deploy script. Rather than fight seccomp, I replaced it with a dependency-free Node.js server that lives in the repo.",
+      },
+      { type: "h2", text: "Surviving reboots, Doze and everything else" },
+      {
+        type: "ul",
+        items: [
+          "tmux keeps the API, tunnel and webhook in named sessions, so SSH-ing in shows the same state every time.",
+          "Termux:Boot takes a wake lock and recreates the three sessions after a reboot.",
+          "SSH is only reachable over Tailscale, never through the public tunnel.",
+          "A /stats endpoint reports battery, storage, memory and load, and UptimeRobot polls the public health check.",
+        ],
+      },
+      { type: "h2", text: "What I'd tell someone trying it" },
+      {
+        type: "p",
+        text: "It is not a production substitute. A single phone is a single point of failure, Doze and battery health are real, and one bad kernel update can take the whole thing down. But for a side project that needs a real, always-on HTTPS backend for roughly the cost of electricity, it has been surprisingly boring in the best way: the interesting failures happened once, during setup, and the deploy loop has been quiet since.",
+      },
+      { type: "quote", text: "The best infrastructure is the kind you forget is running on a phone in a drawer." },
+    ],
+  },
+];
+

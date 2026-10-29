@@ -4,7 +4,9 @@ import { achievements, education, experience, hackathons, posts, projects, site,
 import { ProjectGrid } from "@/components/project-grid";
 import { Button, Container, SectionHeading } from "@/components/ui";
 import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Trophy } from "@/components/icons";
+import { LocalTime } from "@/components/local-time";
 import { RESUME_FILENAME } from "@/lib/resumes";
+import { formatDate } from "@/lib/format";
 
 export default function Home() {
   return (
@@ -15,6 +17,7 @@ export default function Home() {
           <span className="inline-flex items-center gap-2 self-start rounded-full border border-line px-3 py-1.5 text-[13px] font-medium">
             <span className="h-2 w-2 rounded-full bg-success" />
             {site.status}
+            <LocalTime />
           </span>
           <h1 className="max-w-[920px] text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.045em]">
             {site.headline} <span className="text-fg-3">{site.headlineMuted}</span>
@@ -43,7 +46,15 @@ export default function Home() {
       {/* Work */}
       <Container>
         <section id="work" className="flex flex-col gap-10 border-b border-line py-20 sm:py-24">
-          <SectionHeading index="01" label="Selected work" title="Things I've built" />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading index="01" label="Selected work" title="Things I've built" />
+            <Link
+              href="/projects"
+              className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent hover:text-accent-hover"
+            >
+              All projects <ArrowUpRight />
+            </Link>
+          </div>
           <ProjectGrid projects={projects} />
         </section>
       </Container>
@@ -173,15 +184,42 @@ export default function Home() {
               </div>
             ) : (
               <>
-                {posts.slice(0, 3).map((p) => (
-                  <a key={p.href} href={p.href} className="flex items-center justify-between gap-6 border-b border-line py-5 hover:text-accent">
-                    <span className="text-[17px] font-medium">{p.title}</span>
-                    <span className="whitespace-nowrap font-mono text-[13px] text-fg-3">{p.date}</span>
+                {[...posts]
+                  .sort((a, b) => b.date.localeCompare(a.date))
+                  .slice(0, 3)
+                  .map((p) => {
+                    const className =
+                      "flex items-center justify-between gap-6 border-b border-line py-5 hover:text-accent";
+                    const row = (
+                      <>
+                        <span className="text-[17px] font-medium">{p.title}</span>
+                        <span className="whitespace-nowrap font-mono text-[13px] text-fg-3">{formatDate(p.date)}</span>
+                      </>
+                    );
+                    return p.href ? (
+                      <a key={p.slug} href={p.href} target="_blank" rel="noreferrer" className={className}>
+                        {row}
+                      </a>
+                    ) : (
+                      <Link key={p.slug} href={`/blog/${p.slug}`} className={className}>
+                        {row}
+                      </Link>
+                    );
+                  })}
+                <div className="mt-4 flex flex-wrap items-center gap-6">
+                  <Link
+                    href="/blog"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent hover:text-accent-hover"
+                  >
+                    All posts <ArrowUpRight />
+                  </Link>
+                  <a
+                    href="/feed.xml"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-fg-2 hover:text-fg"
+                  >
+                    RSS feed
                   </a>
-                ))}
-                <Link href="/blog" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent hover:text-accent-hover">
-                  All posts <ArrowUpRight />
-                </Link>
+                </div>
               </>
             )}
           </div>

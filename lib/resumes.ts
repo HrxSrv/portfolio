@@ -75,7 +75,7 @@ export async function resumeResponse(id: string | null): Promise<Response> {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `inline; filename="${RESUME_FILENAME}"`,
-        "Cache-Control": "public, max-age=0, must-revalidate",
+        "Cache-Control": "public, max-age=0, s-maxage=600, stale-while-revalidate=86400, must-revalidate",
       },
     });
   } catch (err) {
