@@ -312,6 +312,8 @@ export type Post = {
   summary: string;
   tags?: string[];
   href?: string; // set for posts hosted elsewhere (Medium, dev.to, Zenn); local posts render at /blog/<slug>
+  cover?: { src: string; alt: string }; // image in /public, shown on the post tile
+  coverSteps?: string[]; // short labels for the drawn cover used when there is no image
   body?: PostBlock[];
 };
 
@@ -325,6 +327,7 @@ export const posts: Post[] = [
       "Skydive clicks a moving target in 178 ms. A latency budget for where that time goes, and why faster silicon alone can't explain the speed-up.",
     tags: ["AI", "OpenAI", "Latency"],
     href: "https://medium.com/@harshitsrv2004/how-many-tokens-fit-in-a-skydive-click-a440c31adc97",
+    cover: { src: "/blog/skydive.jpg", alt: "Illustration of the Skydive cursor chasing a blue square across a grid" },
   },
   {
     slug: "time-to-lean-on-maths",
@@ -334,6 +337,10 @@ export const posts: Post[] = [
       "Reading every line an agent writes doesn't scale. What software can borrow from Lean and formal verification: approve the spec, let a checker verify the proof.",
     tags: ["AI Agents", "Lean", "Formal verification"],
     href: "https://medium.com/@harshitsrv2004/time-to-lean-on-maths-de36d69beb88",
+    cover: {
+      src: "/blog/lean-on-maths.png",
+      alt: "Diagram of AI agents sending code and proofs through a Lean gate that accepts or rejects them",
+    },
   },
   {
     slug: "backend-on-a-spare-android-phone",
@@ -342,6 +349,7 @@ export const posts: Post[] = [
     summary:
       "A 2018 phone, Termux, Cloudflare Tunnel and a push-to-deploy webhook: how Vithos gets an always-on API without a monthly VPS bill.",
     tags: ["Infrastructure", "Node.js", "Android"],
+    coverSteps: ["Phone", "Tunnel", "HTTPS"],
     body: [
       {
         type: "p",

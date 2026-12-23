@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { achievements, education, experience, hackathons, posts, projects, site, type Job } from "@/content/site";
+import { PostGrid } from "@/components/post-grid";
 import { ProjectGrid } from "@/components/project-grid";
 import { Button, Container, SectionHeading } from "@/components/ui";
 import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Trophy } from "@/components/icons";
 import { LocalTime } from "@/components/local-time";
 import { RESUME_FILENAME } from "@/lib/resumes";
-import { formatDate } from "@/lib/format";
-import { postSource } from "@/lib/posts";
 
 export default function Home() {
   return (
@@ -170,11 +169,9 @@ export default function Home() {
 
       {/* Blog */}
       <Container>
-        <section id="blog" className="flex flex-wrap gap-12 border-b border-line py-20 sm:py-24">
-          <div className="flex-[1_1_260px]">
-            <SectionHeading index="05" label="Blog" title="Writing" />
-          </div>
-          <div className="min-w-0 flex-[999_1_560px]">
+        <section id="blog" className="flex flex-col gap-10 border-b border-line py-20 sm:py-24">
+          <SectionHeading index="05" label="Blog" title="Writing" />
+          <div>
             {posts.length === 0 ? (
               <div className="rounded-xl border border-dashed border-line-strong p-8 text-[15px] text-fg-2">
                 Posts are on the way. In the meantime, the code lives on{" "}
@@ -185,31 +182,7 @@ export default function Home() {
               </div>
             ) : (
               <>
-                {[...posts]
-                  .sort((a, b) => b.date.localeCompare(a.date))
-                  .slice(0, 3)
-                  .map((p) => {
-                    const className =
-                      "flex items-center justify-between gap-6 border-b border-line py-5 hover:text-accent";
-                    const row = (
-                      <>
-                        <span className="text-[17px] font-medium">{p.title}</span>
-                        <span className="whitespace-nowrap font-mono text-[13px] text-fg-3">
-                          {p.href && `${postSource(p.href)} · `}
-                          {formatDate(p.date)}
-                        </span>
-                      </>
-                    );
-                    return p.href ? (
-                      <a key={p.slug} href={p.href} target="_blank" rel="noreferrer" className={className}>
-                        {row}
-                      </a>
-                    ) : (
-                      <Link key={p.slug} href={`/blog/${p.slug}`} className={className}>
-                        {row}
-                      </Link>
-                    );
-                  })}
+                <PostGrid posts={posts} limit={3} />
                 <div className="mt-4 flex flex-wrap items-center gap-6">
                   <Link
                     href="/blog"
