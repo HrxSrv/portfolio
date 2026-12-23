@@ -318,6 +318,24 @@ export type Post = {
 // Posts with a body render as local pages; posts with only an href link out.
 export const posts: Post[] = [
   {
+    slug: "how-many-tokens-fit-in-a-skydive-click",
+    title: "How OpenAI’s Skydive is so fast!",
+    date: "2026-12-15",
+    summary:
+      "Skydive clicks a moving target in 178 ms. A latency budget for where that time goes, and why faster silicon alone can't explain the speed-up.",
+    tags: ["AI", "OpenAI", "Latency"],
+    href: "https://medium.com/@harshitsrv2004/how-many-tokens-fit-in-a-skydive-click-a440c31adc97",
+  },
+  {
+    slug: "time-to-lean-on-maths",
+    title: "Time to LEAN on Maths",
+    date: "2026-11-24",
+    summary:
+      "Reading every line an agent writes doesn't scale. What software can borrow from Lean and formal verification: approve the spec, let a checker verify the proof.",
+    tags: ["AI Agents", "Lean", "Formal verification"],
+    href: "https://medium.com/@harshitsrv2004/time-to-lean-on-maths-de36d69beb88",
+  },
+  {
     slug: "backend-on-a-spare-android-phone",
     title: "Running a backend on a spare Android phone",
     date: "2026-10-12",
