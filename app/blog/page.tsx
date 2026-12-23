@@ -4,6 +4,7 @@ import { posts, site, type Post } from "@/content/site";
 import { Container, Eyebrow } from "@/components/ui";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { formatDate } from "@/lib/format";
+import { postSource } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -18,7 +19,10 @@ function PostRow({ post }: { post: Post }) {
         <span className="inline-flex items-center gap-1.5 text-xl font-semibold tracking-[-0.02em] group-hover:text-accent">
           {post.title} {local ? <ArrowRight size={14} /> : <ArrowUpRight size={14} />}
         </span>
-        <span className="whitespace-nowrap font-mono text-[13px] text-fg-3">{formatDate(post.date)}</span>
+        <span className="whitespace-nowrap font-mono text-[13px] text-fg-3">
+          {post.href && `${postSource(post.href)} · `}
+          {formatDate(post.date)}
+        </span>
       </div>
       <p className="max-w-[680px] text-[15px] leading-relaxed text-fg-2">{post.summary}</p>
       {post.tags && post.tags.length > 0 && (

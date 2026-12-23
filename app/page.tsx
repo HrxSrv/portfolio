@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Trophy } from "@/c
 import { LocalTime } from "@/components/local-time";
 import { RESUME_FILENAME } from "@/lib/resumes";
 import { formatDate } from "@/lib/format";
+import { postSource } from "@/lib/posts";
 
 export default function Home() {
   return (
@@ -193,7 +194,10 @@ export default function Home() {
                     const row = (
                       <>
                         <span className="text-[17px] font-medium">{p.title}</span>
-                        <span className="whitespace-nowrap font-mono text-[13px] text-fg-3">{formatDate(p.date)}</span>
+                        <span className="whitespace-nowrap font-mono text-[13px] text-fg-3">
+                          {p.href && `${postSource(p.href)} · `}
+                          {formatDate(p.date)}
+                        </span>
                       </>
                     );
                     return p.href ? (
